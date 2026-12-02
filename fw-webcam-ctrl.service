@@ -1,0 +1,11 @@
+[Unit]
+Description=Webcam control auto-loader for Framework laptops
+After=local-fs.target
+
+[Service]
+Type=simple
+Restart=on-failure
+ExecStart=/usr/local/libexec/fw-webcam-ctrl /dev/video0 /etc/local/fw-webcam-ctrl/webcam.gpfl
+
+[Install]
+WantedBy=multi-user.target
