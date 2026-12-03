@@ -83,7 +83,7 @@ main(int argc, char *argv[])
     char buf[BUF_LEN];
     ssize_t num_read;
     struct inotify_event *event;
-    double last_load_from_open = -DBL_MAX;
+    double last_load_time = -DBL_MAX;
 
     for (;;) {
         if ((num_read = read(inotify_fd, buf, BUF_LEN)) == 0) {
@@ -97,15 +97,17 @@ main(int argc, char *argv[])
         }
 
         event = (struct inotify_event *) buf;
-        if (event->mask & IN_OPEN && monotime() - last_load_from_open >= 1) {
-            printf("[" PROG "] Received inotify event IN_OPEN for path %s\n", device_path);
-            printf("[" PROG "] Waiting 5 seconds to load webcam controls\n");
-            sleep(5);
+        if (monotime() - last_load_time >= 1) {
+            if (event->mask & IN_OPEN) {
+                printf("[" PROG "] Received inotify event IN_OPEN for path %s\n", device_path);
+                printf("[" PROG "] Waiting 5 seconds to load webcam controls\n");
+                sleep(5);
+            } else if (event->mask & IN_MODIFY) {
+                printf("[" PROG "] Received inotify event IN_MODIFY for path %s\n", controls_path);
+                sleep(1);
+            }
             if (!load_webcam_controls(device, controls_path)) { goto fail; }
-            last_load_from_open = monotime();
-        } else if (event->mask & IN_MODIFY) {
-            printf("[" PROG "] Received inotify event IN_MODIFY for path %s\n", controls_path);
-            if (!load_webcam_controls(device, controls_path)) { goto fail; }
+            last_load_time = monotime();
         }
     }
 
