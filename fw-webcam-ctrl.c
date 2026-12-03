@@ -49,7 +49,7 @@ main(int argc, char *argv[])
     char *device_path = argv[1];
     char *controls_path = argv[2];
 
-    printf("[" PROG "] Initializing libwebcam library\n");
+    printf("[" PROG "] Initializing libwebcam library (ignore invalid V4L2 controls)\n");
     if (c_init() != C_SUCCESS) {
         fprintf(stderr, "Error initializing libwebcam library\n");
         goto fail;
